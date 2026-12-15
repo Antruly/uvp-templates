@@ -55,6 +55,30 @@ node scripts/validate-packages.mjs     # package preflight + scan
 node --test                            # the registry's own tests
 ```
 
+## Submitting against the current uvp
+
+A package is authored against the current uvp template contract. Before opening a
+PR, record and check:
+
+- the `uvp --version` you tested with, and the pinned contract snapshot in
+  [`docs/uvp-template-contract.json`](docs/uvp-template-contract.json);
+- the libuvcpp version and install prefix you built against;
+- a truthful `requires` block: `requires.uvp`, `requires.libuvcpp`, and every
+  current feature in `requires.features` that the source actually uses
+  (`redis`, `capi`, `orm`, `http-client`, `http-proxy`, `db-pgsql`, …);
+- the output of `uvp template validate <package-dir> --json` and, when available,
+  the compatibility verdict for the target libuvcpp;
+- the runtime-lane result, or the named lane that could not run and why.
+
+`node --test` includes `tests/contract.test.mjs`, which fails when the registry's
+`FEATURES` list and the contract snapshot disagree. The snapshot is updated as a
+single reviewed diff when uvp adds or renames a feature; do not edit the list in
+`scripts/lib/package.mjs` separately.
+
+A package that requires a feature or a libuvcpp version the tested target does
+not provide must say so in the PR; it may still be merged as a package for that
+target, but it cannot claim broader compatibility without evidence.
+
 A package that fails the scan for a credential-shaped value is not accepted. A
 PII-shaped finding is reported; resolve it or explain in the PR why it is
 intentional and safe. The scan is heuristic and bounded: "no findings" means

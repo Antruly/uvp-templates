@@ -31,6 +31,8 @@ packages/<id>/<version>/
 
 - the required files and the closed manifest field set;
 - SemVer, the id slug, categories, frameworks, tags, and features;
+  features are read from [`docs/uvp-template-contract.json`](uvp-template-contract.json)
+  (the pinned snapshot of uvp's 24-feature vocabulary), not a separate list;
 - path portability and the named limits;
 - the two-way `files[]`/`files/` check, digests, byte counts, and binary
   placement;
