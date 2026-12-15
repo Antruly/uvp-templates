@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import { FEATURES, PACKAGE_SCHEMA, readPackage } from "../scripts/lib/package.mjs";
+import { compareContract } from "../scripts/lib/contract.mjs";
 import { temporaryRoot, writePackage } from "./helpers.mjs";
 
 const contract = JSON.parse(
@@ -22,6 +23,20 @@ test("the registry feature vocabulary matches the pinned uvp template contract",
 test("the pinned contract records placeholders and route methods", () => {
   assert.deepEqual(contract.placeholders, ["project.name", "project.port", "features"]);
   assert.deepEqual(contract.route_methods, ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "WS"]);
+});
+
+test("compareContract accepts a matching live contract and reports drift both ways", () => {
+  const live = JSON.parse(JSON.stringify(contract));
+  assert.deepEqual(compareContract(contract, live), []);
+  const missingFeature = JSON.parse(JSON.stringify(contract));
+  missingFeature.features = missingFeature.features.filter((feature) => feature !== "redis");
+  assert.match(compareContract(contract, missingFeature).join("\n"), /features: missing from uvp contract: redis/u);
+  const extraFeature = JSON.parse(JSON.stringify(contract));
+  extraFeature.features.push("future-feature");
+  assert.match(compareContract(contract, extraFeature).join("\n"), /present in uvp contract but not snapshot: future-feature/u);
+  const changedPlaceholder = JSON.parse(JSON.stringify(contract));
+  changedPlaceholder.placeholders = ["project.name"];
+  assert.match(compareContract(contract, changedPlaceholder).join("\n"), /placeholders/u);
 });
 
 test("a package declaring current uvp features passes registry preflight", async (t) => {

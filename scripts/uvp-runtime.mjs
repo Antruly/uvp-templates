@@ -18,6 +18,11 @@ import { buildIndex } from "./lib/package.mjs";
  *   uvp init <workspace> --name <name> --template-package <id>@<version>
  *   uvp build <workspace>
  *
+ * It also runs `uvp template contract --json` against the pinned snapshot and
+ * `uvp template pack <dir> --check` when the published uvp exposes those
+ * newer commands; until a release ships them, the lane prints an explicit
+ * skipped line rather than pretending they passed.
+ *
  * If the release does not expose them, this script exits 78 (EX_CONFIG) with an
  * `undetermined` message. It never turns a missing command into a pass.
  */
@@ -67,6 +72,26 @@ if (!initHelp.ok || !initHelpText.includes("--template-package")) {
   process.exit(UNDETERMINED);
 }
 
+const hasContract = run("uvp", ["template", "contract", "--help"], { timeoutMs: 30_000 }).ok;
+if (hasContract) {
+  const contract = run(process.execPath, ["scripts/check-contract.mjs"], {
+    cwd: root,
+    timeoutMs: 30_000,
+  });
+  if (!contract.ok) {
+    console.error("contract check failed:");
+    console.error(contract.stderr || contract.stdout);
+    process.exit(1);
+  }
+  console.log(contract.stdout.trim());
+} else {
+  console.log("contract: skipped (published uvp does not expose `uvp template contract` yet)");
+}
+const hasPack = run("uvp", ["template", "pack", "--help"], { timeoutMs: 30_000 }).ok;
+if (!hasPack) {
+  console.log("pack check: skipped (published uvp does not expose `uvp template pack` yet)");
+}
+
 const { problems, index } = await buildIndex(root);
 if (problems.length > 0) {
   console.error("package problems:");
@@ -89,6 +114,7 @@ try {
       const workspace = path.join(temporary, `ws-${entry.id}-${versionEntry.version}`);
       const environment = { UVP_TEMPLATE_HOME: path.join(temporary, "store") };
       const steps = [
+        ...(hasPack ? [["pack check", ["template", "pack", directory, "--check"], {}]] : []),
         ["validate", ["template", "validate", directory, "--json"], {}],
         ["import", ["template", "import", directory, "--json"], environment],
         ["init", ["init", workspace, "--name", entry.id, "--template-package", label], environment],
