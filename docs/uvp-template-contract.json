@@ -1,0 +1,32 @@
+{
+  "schema": "uvp.template/1",
+  "source": "Antruly/uvp src/domain/features.ts and src/domain/templatePackage.ts",
+  "features": [
+    "tls",
+    "http2",
+    "http3",
+    "grpc",
+    "websocket",
+    "http-client",
+    "ws-client",
+    "socks5",
+    "tcp",
+    "udp",
+    "http-proxy",
+    "soap",
+    "db",
+    "redis",
+    "capi",
+    "zlib",
+    "brotli",
+    "memory-pool",
+    "wsdl",
+    "orm",
+    "db-mysql",
+    "db-pgsql",
+    "db-odbc",
+    "db-mongodb"
+  ],
+  "placeholders": ["project.name", "project.port", "features"],
+  "route_methods": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "WS"]
+}

@@ -28,6 +28,8 @@ human owner on someone else's behalf.
 - [ ] The source builds with plain CMake against an installed libuvcpp and has
       no uvp runtime dependency.
 - [ ] `requires` names the libuvcpp features the package actually needs.
+- [ ] Tested with the current uvp contract: uvp `--version`, libuvcpp version/prefix,
+      and `uvp template validate <package-dir> --json` recorded in the evidence below.
 - [ ] `index.json` was regenerated (`node scripts/build-index.mjs --write`).
 
 ## Evidence

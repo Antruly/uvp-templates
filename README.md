@@ -17,10 +17,16 @@ Bootstrap. The following is observed, not assumed:
 - uvp's template-package schema and validator landed in
   [uvp#244](https://github.com/Antruly/uvp/pull/244) and
   [uvp#245](https://github.com/Antruly/uvp/pull/245).
-- The latest published `uvp-agents` is **0.4.0** (observed 2026-10-20) and
-  exposes the template commands: `uvp template validate`, `import`, `search`,
-  `get`, `export`, and `remove` all run, and `uvp init --template-package`
-  generates a workspace from a stored package.
+- The registry preflight and index builder read the current template contract from
+  [`docs/uvp-template-contract.json`](docs/uvp-template-contract.json). The
+  snapshot covers the 24 libuvcpp features uvp accepts today (including
+  `redis`, `http-client`, `socks5`, `tcp`, `udp`, `http-proxy`, `capi`,
+  `zlib`, `brotli`, `orm`, and the `db-*` backends); `tests/contract.test.mjs`
+  fails when the registry vocabulary and the snapshot disagree.
+- `uvp template validate`, `import`, `export`, `fetch`, `search`, and `remove`
+  all run; `uvp init --template-package` generates a workspace from a stored
+  package. The runtime lane installs the latest published `uvp-agents` and
+  records its version on every run.
 - This repository runs the **structural** lanes on every pull request: package
   shape, paths, limits, digests, licence/provenance, a bounded secret/PII scan,
   and index determinism.

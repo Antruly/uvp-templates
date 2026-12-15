@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { lstat, readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 
@@ -20,7 +21,14 @@ export const PACKAGE_SCHEMA = "uvp.template/1";
 
 export const CATEGORIES = ["frontend", "backend", "fullstack", "module"];
 export const FRAMEWORKS = ["h5", "vue3", "react", "svelte", "alpine", "htmx"];
-export const FEATURES = ["tls", "http2", "http3", "grpc", "websocket", "soap", "db"];
+// The feature vocabulary is a snapshot of uvp's template contract. It lives in
+// a data file so a feature added in uvp is one diff against that snapshot, and
+// `tests/contract.test.mjs` fails until this list and the snapshot agree. The
+// live source of truth is `uvp template contract --json`.
+const TEMPLATE_CONTRACT = JSON.parse(
+  readFileSync(new URL("../../docs/uvp-template-contract.json", import.meta.url), "utf8"),
+);
+export const FEATURES = TEMPLATE_CONTRACT.features;
 
 export const LIMITS = Object.freeze({
   maxFiles: 512,
