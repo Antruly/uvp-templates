@@ -18,6 +18,17 @@ uvp build <workspace>
 `UVP_TEMPLATE_HOME` points at a temporary store for the run. The workspace is
 temporary and is removed afterwards.
 
+When the published uvp exposes the newer commands, the lane also runs:
+
+```bash
+uvp template contract --json
+uvp template pack <package-dir> --check
+```
+
+The contract is compared with `docs/uvp-template-contract.json`; until a
+published release exposes it, the lane prints an explicit `skipped` line rather
+than reporting a pass.
+
 The command shape is a contract with uvp, tracked in
 [uvp#236](https://github.com/Antruly/uvp/issues/236). If the published release
 implements a different spelling, update this lane and the contract together; do

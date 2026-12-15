@@ -22,7 +22,10 @@ Bootstrap. The following is observed, not assumed:
   snapshot covers the 24 libuvcpp features uvp accepts today (including
   `redis`, `http-client`, `socks5`, `tcp`, `udp`, `http-proxy`, `capi`,
   `zlib`, `brotli`, `orm`, and the `db-*` backends); `tests/contract.test.mjs`
-  fails when the registry vocabulary and the snapshot disagree.
+  fails when the registry vocabulary and the snapshot disagree. `npm run
+  contract:check` compares that snapshot with `uvp template contract --json`,
+  and the runtime lane runs it automatically once the published uvp exposes
+  the command.
 - `uvp template validate`, `import`, `export`, `fetch`, `search`, and `remove`
   all run; `uvp init --template-package` generates a workspace from a stored
   package. The runtime lane installs the latest published `uvp-agents` and
