@@ -20,9 +20,25 @@ test("the registry feature vocabulary matches the pinned uvp template contract",
   }
 });
 
-test("the pinned contract records placeholders and route methods", () => {
+test("the pinned contract records placeholders, limits, layouts, commands and route methods", () => {
   assert.deepEqual(contract.placeholders, ["project.name", "project.port", "features"]);
   assert.deepEqual(contract.route_methods, ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "WS"]);
+  assert.deepEqual(contract.module_layouts, ["single", "split"]);
+  assert.equal(contract.limits.maxFiles, 512);
+  assert.equal(contract.limits.maxTotalBytes, 8388608);
+  assert.deepEqual(contract.commands, [
+    "search",
+    "get",
+    "fetch",
+    "registry",
+    "validate",
+    "import",
+    "export",
+    "remove",
+    "contract",
+    "pack",
+    "init",
+  ]);
 });
 
 test("compareContract accepts a matching live contract and reports drift both ways", () => {
@@ -37,6 +53,12 @@ test("compareContract accepts a matching live contract and reports drift both wa
   const changedPlaceholder = JSON.parse(JSON.stringify(contract));
   changedPlaceholder.placeholders = ["project.name"];
   assert.match(compareContract(contract, changedPlaceholder).join("\n"), /placeholders/u);
+  const changedLimit = JSON.parse(JSON.stringify(contract));
+  changedLimit.limits.maxFiles = 1024;
+  assert.match(compareContract(contract, changedLimit).join("\n"), /limits\.maxFiles: snapshot 512 vs uvp 1024/u);
+  const droppedCommand = JSON.parse(JSON.stringify(contract));
+  droppedCommand.commands = droppedCommand.commands.filter((command) => command !== "pack");
+  assert.match(compareContract(contract, droppedCommand).join("\n"), /commands: missing from uvp contract: pack/u);
 });
 
 test("a package declaring current uvp features passes registry preflight", async (t) => {
