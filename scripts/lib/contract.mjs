@@ -25,6 +25,20 @@ export const compareContract = (snapshot, live) => {
   compareList("features");
   compareList("placeholders");
   compareList("route_methods");
+  compareList("module_layouts");
+  compareList("commands");
+  if (snapshot.limits !== undefined || live.limits !== undefined) {
+    if (typeof snapshot.limits !== "object" || snapshot.limits === null || typeof live.limits !== "object" || live.limits === null) {
+      problems.push("limits: expected objects on both sides");
+    } else {
+      const keys = new Set([...Object.keys(snapshot.limits), ...Object.keys(live.limits)]);
+      for (const key of keys) {
+        if (snapshot.limits[key] !== live.limits[key]) {
+          problems.push(`limits.${key}: snapshot ${String(snapshot.limits[key])} vs uvp ${String(live.limits[key])}`);
+        }
+      }
+    }
+  }
   return problems;
 };
 

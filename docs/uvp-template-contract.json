@@ -1,6 +1,6 @@
 {
   "schema": "uvp.template/1",
-  "source": "Antruly/uvp src/domain/features.ts and src/domain/templatePackage.ts",
+  "source": "Antruly/uvp src/domain/features.ts, src/domain/templatePackage.ts, and uvp template contract --json",
   "features": [
     "tls",
     "http2",
@@ -28,5 +28,35 @@
     "db-mongodb"
   ],
   "placeholders": ["project.name", "project.port", "features"],
-  "route_methods": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "WS"]
+  "limits": {
+    "maxFiles": 512,
+    "maxRoutes": 64,
+    "maxFileBytes": 1048576,
+    "maxTotalBytes": 8388608,
+    "maxPathLength": 240,
+    "maxNameLength": 80,
+    "maxDescriptionLength": 2000,
+    "maxTags": 20,
+    "maxTagLength": 32,
+    "maxIdLength": 64,
+    "maxAuthorLength": 120,
+    "maxRevisionLength": 120,
+    "maxLicenseNameLength": 80,
+    "maxSpdxLength": 64
+  },
+  "route_methods": ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "WS"],
+  "module_layouts": ["single", "split"],
+  "commands": [
+    "search",
+    "get",
+    "fetch",
+    "registry",
+    "validate",
+    "import",
+    "export",
+    "remove",
+    "contract",
+    "pack",
+    "init"
+  ]
 }
